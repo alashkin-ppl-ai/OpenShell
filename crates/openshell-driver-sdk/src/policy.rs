@@ -3,11 +3,11 @@
 
 //! Sandbox policy configuration.
 
-use crate::paths::normalize_path;
-use crate::proto::{
+use crate::proto::sandbox::v1::{
     FilesystemPolicy as ProtoFilesystemPolicy, LandlockPolicy as ProtoLandlockPolicy,
     ProcessPolicy as ProtoProcessPolicy, SandboxPolicy as ProtoSandboxPolicy,
 };
+use openshell_policy_schema::normalize_path;
 use std::net::SocketAddr;
 use std::path::PathBuf;
 
@@ -188,6 +188,18 @@ impl From<ProtoProcessPolicy> for ProcessPolicy {
         }
     }
 }
+
+/// Minimum accepted UID/GID for sandbox workload identity.
+///
+/// Linux reserves only identity `0` for root. Non-root system identities are
+/// valid workload identities when selected explicitly by the operator.
+pub const MIN_SANDBOX_UID: u32 = 1;
+
+/// Maximum accepted UID/GID for sandbox workload identity.
+///
+/// `u32::MAX` represents an invalid or unchanged identity in Linux APIs and
+/// POSIX ACLs, so the largest usable workload identity is one less.
+pub const MAX_SANDBOX_UID: u32 = u32::MAX - 1;
 
 #[cfg(test)]
 mod tests {

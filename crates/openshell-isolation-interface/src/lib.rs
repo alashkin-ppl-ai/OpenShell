@@ -10,29 +10,10 @@
 //! client in `openshell-sandbox-backend`; backends implement the generated
 //! services without implementing a parallel Rust backend trait.
 //!
+//! The definitions live in `openshell-driver-sdk`; this crate re-exports them.
+//!
 //! [`contract`] retains validated workload identities, confirmation evidence,
 //! process specifications, and local byte-stream types shared by client and
 //! server. Confirmation and generation checks remain mandatory before launch.
 
-/// The agent workload to run inside the boundary.
-///
-/// Carried by [`contract::SandboxContext`] so a backend's `start_agent` takes no
-/// spec; the bound boundary already carries what runs inside it.
-#[derive(Debug, Clone)]
-pub struct AgentSpec {
-    /// Entrypoint program.
-    pub program: String,
-    /// Entrypoint arguments.
-    pub args: Vec<String>,
-    /// Working directory for the entrypoint, if any.
-    pub workdir: Option<String>,
-    /// Wall-clock timeout for the entrypoint in seconds (0 = no timeout).
-    pub timeout_secs: u64,
-    /// Whether the entrypoint runs interactively (inherits the parent pgrp).
-    pub interactive: bool,
-    /// Whether the supervisor serves the OTLP relay for this sandbox. The
-    /// boundary points workload SDKs at the relay only while it is active.
-    pub otlp_relay_active: bool,
-}
-
-pub mod contract;
+pub use openshell_driver_sdk::isolation_interface::*;

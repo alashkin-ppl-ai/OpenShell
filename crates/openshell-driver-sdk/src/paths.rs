@@ -86,9 +86,23 @@ pub fn set_file_owner_only(path: &Path) -> Result<()> {
     Ok(())
 }
 
+/// Whether `path` is absolute under POSIX rules, whatever the host platform.
+pub fn is_posix_absolute(path: &Path) -> bool {
+    path.to_str().is_some_and(|path| path.starts_with('/'))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn is_posix_absolute_ignores_host_path_syntax() {
+        assert!(is_posix_absolute(Path::new("/run/backend.sock")));
+        assert!(is_posix_absolute(Path::new("/")));
+        for path in ["", "relative", "./run", r"\run", r"C:\run", "C:/run"] {
+            assert!(!is_posix_absolute(Path::new(path)), "{path}");
+        }
+    }
 
     #[cfg(unix)]
     #[test]

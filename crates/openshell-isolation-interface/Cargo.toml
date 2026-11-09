@@ -11,13 +11,10 @@ license.workspace = true
 repository.workspace = true
 
 [dependencies]
-openshell-core = { path = "../openshell-core", default-features = false }
-serde = { workspace = true }
-serde_json = { workspace = true }
-sha2 = { workspace = true }
-tokio = { workspace = true }
+openshell-driver-sdk = { path = "../openshell-driver-sdk" }
 
 [dev-dependencies]
+serde_json = { workspace = true }
 tokio = { workspace = true }
 
 [lints]

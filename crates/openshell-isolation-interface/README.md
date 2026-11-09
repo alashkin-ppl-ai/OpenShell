@@ -1,5 +1,7 @@
 # Isolation backend shared types
 
+The definitions live in `openshell-driver-sdk`; this crate re-exports them.
+
 This crate contains shared data and validation for the Isolation Backend RPC
 contracts. It forbids unsafe code, including in its tests.
 

@@ -2181,6 +2181,7 @@ dependencies = [
  "miette",
  "nix",
  "openshell-crypto",
+ "openshell-policy-schema",
  "prost",
  "prost-types",
  "protoc-bin-vendored",
@@ -2188,6 +2189,7 @@ dependencies = [
  "rustls",
  "serde",
  "serde_json",
+ "sha2 0.10.9",
  "thiserror",
  "tokio",
  "tokio-stream",
@@ -2216,11 +2218,7 @@ dependencies = [
 name = "openshell-isolation-interface"
 version = "0.0.0"
 dependencies = [
- "openshell-core",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "tokio",
+ "openshell-driver-sdk",
 ]
 
 [[package]]
@@ -2245,6 +2243,7 @@ dependencies = [
  "libc",
  "openshell-core",
  "openshell-crypto",
+ "openshell-driver-sdk",
  "openshell-isolation-interface",
  "prost",
  "prost-types",

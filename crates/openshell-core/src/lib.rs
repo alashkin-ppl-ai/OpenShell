@@ -25,7 +25,7 @@ pub use openshell_driver_sdk::e2fsprogs;
 pub mod endpoint_failure;
 pub mod endpoint_path;
 pub mod endpoint_status;
-pub mod error;
+pub use openshell_driver_sdk::error;
 pub use openshell_driver_sdk::extension_protocol;
 #[cfg(unix)]
 pub use openshell_driver_sdk::external_driver_socket;
@@ -35,7 +35,7 @@ pub mod gpu;
 pub mod grpc_client;
 pub mod host_pattern;
 pub use openshell_driver_sdk::image;
-pub mod isolation_registration;
+pub use openshell_driver_sdk::isolation_registration;
 pub mod jwt;
 pub mod mcp;
 pub mod metadata;
@@ -45,7 +45,7 @@ pub use openshell_driver_sdk::network_trust;
 #[cfg(feature = "oauth")]
 pub mod oauth;
 pub mod paths;
-pub mod policy;
+pub use openshell_driver_sdk::policy;
 pub use openshell_policy_schema::yaml;
 pub mod policy_identity;
 pub use openshell_driver_sdk::progress;

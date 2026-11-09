@@ -18,8 +18,8 @@ use serde::{Deserialize, Serialize};
 use tokio::io::{AsyncRead, AsyncWrite};
 use tokio::sync::oneshot;
 
-pub use openshell_core::SandboxSessionId;
-pub use openshell_core::policy::SandboxPolicy;
+pub use crate::policy::SandboxPolicy;
+pub use crate::sandbox_session::SandboxSessionId;
 
 // ============================================================================
 // Errors
@@ -242,7 +242,7 @@ pub struct SandboxContext {
 }
 
 /// The agent workload to run inside the boundary.
-use crate::AgentSpec;
+use super::AgentSpec;
 
 // ============================================================================
 // Lifecycle states
