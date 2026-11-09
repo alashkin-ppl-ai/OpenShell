@@ -13,7 +13,8 @@ repository.workspace = true
 [dependencies]
 openshell-crypto = { workspace = true, optional = true }
 openshell-otel = { path = "../openshell-otel", optional = true }
-base64 = { workspace = true, optional = true }
+base64 = { workspace = true }
+clap = { workspace = true, optional = true }
 jsonwebtoken = { workspace = true, optional = true }
 zeroize = { workspace = true, optional = true }
 prost = { workspace = true }
@@ -21,27 +22,34 @@ prost-types = { workspace = true }
 tonic = { workspace = true, features = ["channel"] }
 tonic-prost = { workspace = true }
 serde = { workspace = true }
+serde_json = { workspace = true }
 thiserror = { workspace = true }
 uuid = { workspace = true }
 tokio = { workspace = true }
 tokio-stream = { workspace = true }
 tracing = { workspace = true }
+rustls = { workspace = true }
+miette = { workspace = true }
+url = { workspace = true }
 
 [target.'cfg(unix)'.dependencies]
 rustix = { workspace = true }
+nix = { workspace = true }
 libc = "0.2"
 
 [dev-dependencies]
+openshell-crypto = { workspace = true }
 rcgen = { workspace = true }
 base64 = { workspace = true }
 tempfile = "3"
-serde_json = { workspace = true }
 
 [features]
 ## Strict Ed25519 JWT issuance and verification for authenticated sandbox sessions.
 jwt = ["dep:openshell-crypto", "dep:jsonwebtoken", "dep:zeroize"]
 ## Conversions to `openshell-otel` types.
 otel = ["dep:openshell-otel"]
+## Command-line flags shared by compute drivers.
+clap = ["dep:clap"]
 
 [build-dependencies]
 tonic-prost-build = { workspace = true }

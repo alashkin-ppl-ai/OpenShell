@@ -10,14 +10,14 @@ use crate::watcher::{
     self, LifecycleEventFences, WatchStream, driver_sandbox_from_inspect,
     driver_sandbox_from_list_entry,
 };
+use openshell_container_runtime::driver_utils::{
+    SANDBOX_RUNTIME_IMAGE_BINARY_PATH, extract_first_tar_entry, supervisor_image_should_refresh,
+    temp_extract_container_name, validate_linux_elf_binary, write_cache_binary_atomic,
+};
 use openshell_container_runtime::network_trust::{
     NETWORK_SUPERVISOR_TRUST_GENERATION_KEY, NETWORK_SUPERVISOR_TRUST_GENERATION_NONE,
 };
 use openshell_core::config::CDI_GPU_DEVICE_ALL;
-use openshell_core::driver_utils::{
-    SANDBOX_RUNTIME_IMAGE_BINARY_PATH, extract_first_tar_entry, supervisor_image_should_refresh,
-    temp_extract_container_name, validate_linux_elf_binary, write_cache_binary_atomic,
-};
 use openshell_core::gpu::{
     CdiGpuDefaultSelector, CdiGpuInventory, CdiGpuSelectionError, driver_gpu_requirements,
     effective_driver_gpu_count, validate_cdi_gpu_device_request,
@@ -2567,8 +2567,9 @@ async fn extract_sandbox_bin(
         &inspect.id
     };
 
-    let cache_path = openshell_core::driver_utils::supervisor_cache_path("podman-sandbox", digest)
-        .map_err(ComputeDriverError::Precondition)?;
+    let cache_path =
+        openshell_container_runtime::driver_utils::supervisor_cache_path("podman-sandbox", digest)
+            .map_err(ComputeDriverError::Precondition)?;
     // Unit tests use ordered Podman API stubs and intentionally exercise the
     // extraction path on every create. Production reuses the immutable cache.
     #[cfg(not(test))]

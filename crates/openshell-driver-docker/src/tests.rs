@@ -2,9 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 use super::*;
+use openshell_container_runtime::driver_utils::LABEL_SANDBOX_NAMESPACE;
 use openshell_core::driver_utils::{
     LABEL_MANAGED_BY, LABEL_MANAGED_BY_VALUE, LABEL_SANDBOX_ID, LABEL_SANDBOX_NAME,
-    LABEL_SANDBOX_NAMESPACE,
 };
 use openshell_core::jwt::{
     CredentialEpoch, SandboxLaunchAuthentication, SecretJwt, SessionVerificationKey,

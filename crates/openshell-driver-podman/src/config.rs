@@ -175,7 +175,7 @@ pub struct PodmanComputeConfig {
     ///
     /// A CA certificate is not secret, so the gateway bind-mounts this file
     /// read-only into the sandbox (at
-    /// [`PROXY_CA_MOUNT_PATH`](openshell_core::driver_utils::PROXY_CA_MOUNT_PATH))
+    /// [`PROXY_CA_MOUNT_PATH`](openshell_container_runtime::driver_utils::PROXY_CA_MOUNT_PATH))
     /// and passes its path to the supervisor via `--upstream-proxy-ca-bundle`.
     /// The supervisor trusts it for the TLS handshake with an `https://`
     /// proxy and, because a TLS-intercepting proxy re-signs tunneled server
@@ -278,8 +278,10 @@ impl PodmanComputeConfig {
             // Preserve pass-through support for an explicitly configured
             // container-reachable Workload API TCP endpoint.
             if !raw.starts_with("tcp:") {
-                openshell_core::driver_utils::validate_provider_spiffe_unix_socket(socket)
-                    .map_err(crate::client::PodmanApiError::InvalidInput)?;
+                openshell_container_runtime::driver_utils::validate_provider_spiffe_unix_socket(
+                    socket,
+                )
+                .map_err(crate::client::PodmanApiError::InvalidInput)?;
             }
         }
         self.canonicalize_userns()?;

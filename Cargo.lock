@@ -4418,7 +4418,11 @@ dependencies = [
 name = "openshell-container-runtime"
 version = "0.0.0"
 dependencies = [
+ "miette",
  "openshell-driver-sdk",
+ "rustls",
+ "tar",
+ "tempfile",
 ]
 
 [[package]]
@@ -4547,6 +4551,7 @@ dependencies = [
  "http 1.4.0",
  "libc",
  "miette",
+ "openshell-container-runtime",
  "openshell-core",
  "openshell-isolation-interface",
  "openshell-otel",
@@ -4711,8 +4716,11 @@ name = "openshell-driver-sdk"
 version = "0.0.0"
 dependencies = [
  "base64 0.22.1",
+ "clap",
  "jsonwebtoken",
  "libc",
+ "miette",
+ "nix 0.29.0",
  "openshell-crypto",
  "openshell-otel",
  "prost",
@@ -4720,6 +4728,7 @@ dependencies = [
  "protoc-bin-vendored",
  "rcgen",
  "rustix 1.1.4",
+ "rustls",
  "serde",
  "serde_json",
  "tempfile",
@@ -4730,6 +4739,7 @@ dependencies = [
  "tonic-prost",
  "tonic-prost-build",
  "tracing",
+ "url",
  "uuid",
  "zeroize",
 ]
@@ -4775,6 +4785,7 @@ dependencies = [
  "miette",
  "nix 0.29.0",
  "oci-client",
+ "openshell-container-runtime",
  "openshell-core",
  "openshell-crypto",
  "openshell-driver-podman",

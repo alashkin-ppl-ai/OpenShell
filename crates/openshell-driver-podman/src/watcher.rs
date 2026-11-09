@@ -26,10 +26,12 @@ use tracing::{debug, info, warn};
 // Condition reason constants shared across event-building paths.
 const CONDITION_RUNNING: &str = "ContainerRunning";
 const CONDITION_STARTING: &str = "ContainerStarting";
+use openshell_container_runtime::driver_utils::{
+    CONDITION_WORKSPACE_VALIDATION_FAILED, WORKSPACE_VALIDATION_FAILED_MESSAGE,
+};
 use openshell_core::driver_utils::{
     CONDITION_EXITED, CONDITION_RUNTIME_RESTART, CONDITION_STOPPED,
-    CONDITION_WORKSPACE_VALIDATION_FAILED, SUPERVISOR_EXIT_WORKSPACE_VALIDATION_FAILED,
-    WORKSPACE_VALIDATION_FAILED_MESSAGE,
+    SUPERVISOR_EXIT_WORKSPACE_VALIDATION_FAILED,
 };
 
 pub type WatchStream =

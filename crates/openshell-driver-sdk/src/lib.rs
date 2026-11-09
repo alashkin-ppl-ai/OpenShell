@@ -9,6 +9,11 @@
 //! It depends only on workspace crates and crates.io.
 
 pub mod compute;
+pub mod container_paths;
+pub mod driver_mounts;
+pub mod driver_utils;
+#[cfg(unix)]
+pub mod e2fsprogs;
 pub mod extension_protocol;
 #[cfg(unix)]
 pub mod external_driver_socket;
@@ -16,8 +21,10 @@ pub mod image;
 #[cfg(feature = "jwt")]
 pub mod jwt;
 pub mod network_trust;
+pub mod paths;
 pub mod progress;
 pub mod proto;
+pub mod sandbox_env;
 pub mod sandbox_generation;
 pub mod sandbox_session;
 pub mod time;

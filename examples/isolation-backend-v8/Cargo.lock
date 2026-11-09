@@ -2175,14 +2175,19 @@ dependencies = [
 name = "openshell-driver-sdk"
 version = "0.0.0"
 dependencies = [
+ "base64 0.22.1",
  "jsonwebtoken",
  "libc",
+ "miette",
+ "nix",
  "openshell-crypto",
  "prost",
  "prost-types",
  "protoc-bin-vendored",
  "rustix 1.1.5",
+ "rustls",
  "serde",
+ "serde_json",
  "thiserror",
  "tokio",
  "tokio-stream",
@@ -2190,6 +2195,7 @@ dependencies = [
  "tonic-prost",
  "tonic-prost-build",
  "tracing",
+ "url",
  "uuid",
  "zeroize",
 ]

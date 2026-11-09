@@ -61,7 +61,7 @@ jwt = ["openshell-driver-sdk/jwt"]
 ## Conversions to `openshell-otel` types.
 otel = ["dep:openshell-otel", "openshell-driver-sdk/otel"]
 ## Command-line flags shared by compute drivers.
-clap = ["dep:clap"]
+clap = ["dep:clap", "openshell-driver-sdk/clap"]
 ## Propagate the active W3C trace context on supervisor gateway calls.
 trace-context = ["otel"]
 

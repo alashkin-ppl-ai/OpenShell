@@ -23,15 +23,18 @@ use bollard::query_parameters::{
 };
 use bytes::Bytes;
 use futures::{Stream, StreamExt};
+use openshell_container_runtime::driver_utils::{
+    CONDITION_WORKSPACE_VALIDATION_FAILED, LABEL_SANDBOX_NAMESPACE,
+    SANDBOX_RUNTIME_IMAGE_BINARY_PATH, WORKSPACE_VALIDATION_FAILED_MESSAGE,
+    extract_first_tar_entry, supervisor_image_should_refresh, temp_extract_container_name,
+    validate_linux_elf_binary,
+};
 use openshell_core::config::DEFAULT_STOP_TIMEOUT_SECS;
 use openshell_core::driver_mounts;
 use openshell_core::driver_utils::{
-    CONDITION_EXITED, CONDITION_RUNTIME_RESTART, CONDITION_WORKSPACE_VALIDATION_FAILED,
-    LABEL_MANAGED_BY, LABEL_MANAGED_BY_VALUE, LABEL_SANDBOX_ID, LABEL_SANDBOX_NAME,
-    LABEL_SANDBOX_NAMESPACE, LABEL_SANDBOX_WORKSPACE, SANDBOX_RUNTIME_IMAGE_BINARY_PATH,
-    SUPERVISOR_EXIT_WORKSPACE_VALIDATION_FAILED, WORKSPACE_VALIDATION_FAILED_MESSAGE,
-    extract_first_tar_entry, supervisor_image_should_refresh, temp_extract_container_name,
-    validate_linux_elf_binary,
+    CONDITION_EXITED, CONDITION_RUNTIME_RESTART, LABEL_MANAGED_BY, LABEL_MANAGED_BY_VALUE,
+    LABEL_SANDBOX_ID, LABEL_SANDBOX_NAME, LABEL_SANDBOX_WORKSPACE,
+    SUPERVISOR_EXIT_WORKSPACE_VALIDATION_FAILED,
 };
 use openshell_core::gpu::{
     CdiGpuDefaultSelector, CdiGpuInventory, CdiGpuSelectionError, driver_gpu_requirements,
@@ -120,7 +123,7 @@ const SUPERVISOR_PROXY_AUTH_MOUNT_PATH: &str = "/.openshell/supervisor/upstream-
 const SUPERVISOR_PROXY_CA_BUNDLE_MOUNT_PATH: &str =
     "/.openshell/supervisor/upstream-proxy-ca-bundle.pem";
 const PROVIDER_SPIFFE_WORKLOAD_API_SOCKET_MOUNT_DIR: &str =
-    openshell_core::driver_utils::PROVIDER_SPIFFE_WORKLOAD_API_SOCKET_MOUNT_DIR;
+    openshell_container_runtime::driver_utils::PROVIDER_SPIFFE_WORKLOAD_API_SOCKET_MOUNT_DIR;
 const DRIVER_ADMITTED_BACKEND: &str = openshell_sandbox_backend::BACKEND_NAME;
 const LABEL_ISOLATION_BACKEND: &str = "openshell.ai/isolation-backend";
 const LABEL_ISOLATION_BACKEND_OPEN_SHELL: &str = openshell_sandbox_backend::BACKEND_NAME;
@@ -292,7 +295,7 @@ impl DockerComputeConfig {
         validate_docker_proxy_auth_file(&self.upstream_proxy)?;
         validate_docker_proxy_ca_bundle(self)?;
         if let Some(socket) = self.provider_spiffe_workload_api_socket.as_deref() {
-            openshell_core::driver_utils::validate_provider_spiffe_unix_socket(socket)
+            openshell_container_runtime::driver_utils::validate_provider_spiffe_unix_socket(socket)
                 .map_err(Error::config)?;
         }
         if gateway_bind_address.port() == 0 {
@@ -881,11 +884,20 @@ pub fn detect_socket() -> Option<PathBuf> {
     if let Some(runtime_dir) = std::env::var_os("XDG_RUNTIME_DIR") {
         candidates.push(PathBuf::from(runtime_dir).join("docker.sock"));
     }
-    openshell_core::local_api_socket::first_responsive_socket(&candidates, |response| {
-        openshell_core::local_api_socket::http_response_is_success(response)
-            && openshell_core::local_api_socket::contains_ascii(response, b"Api-Version:")
-            && !openshell_core::local_api_socket::contains_ascii(response, b"Libpod-Api-Version:")
-    })
+    openshell_container_runtime::local_api_socket::first_responsive_socket(
+        &candidates,
+        |response| {
+            openshell_container_runtime::local_api_socket::http_response_is_success(response)
+                && openshell_container_runtime::local_api_socket::contains_ascii(
+                    response,
+                    b"Api-Version:",
+                )
+                && !openshell_container_runtime::local_api_socket::contains_ascii(
+                    response,
+                    b"Libpod-Api-Version:",
+                )
+        },
+    )
 }
 
 #[must_use]
@@ -4313,7 +4325,7 @@ fn sandbox_token_host_path_by_id(
     sandbox_id: &str,
     config: &DockerDriverRuntimeConfig,
 ) -> Result<PathBuf, Status> {
-    openshell_core::driver_utils::sandbox_token_path(
+    openshell_container_runtime::driver_utils::sandbox_token_path(
         "docker-sandbox-tokens",
         Some(&config.sandbox_namespace),
         sandbox_id,
@@ -5445,7 +5457,10 @@ async fn spawn_docker_control_process(
         ));
     }
     if let Some(socket) = config.provider_spiffe_workload_api_socket.as_ref() {
-        let projected = openshell_core::driver_utils::projected_provider_spiffe_socket_path(socket)
+        let projected =
+            openshell_container_runtime::driver_utils::projected_provider_spiffe_socket_path(
+                socket,
+            )
             .map_err(Status::failed_precondition)?;
         environment.push(format!(
             "{}={projected}",
@@ -6793,7 +6808,7 @@ fn container_name_for_sandbox(sandbox: &DriverSandbox) -> String {
 /// `--from` reference such as `nicolaka/netshoot` must be resolved to a single
 /// tag the way `docker pull` (and the Podman driver) do.
 ///
-/// Parsing mirrors [`openshell_core::driver_utils::supervisor_image_tag`]: only
+/// Parsing mirrors [`openshell_container_runtime::driver_utils::supervisor_image_tag`]: only
 /// the final path component may carry a tag, so a registry port such as the
 /// `:5000` in `registry:5000/team/app` is not mistaken for one, and a
 /// digest-pinned reference (`...@sha256:...`) already names an exact image and
