@@ -92,7 +92,7 @@ pub struct PodmanComputeConfig {
     /// Omit the field to use `OpenShell`'s 2048-process sandbox limit. Explicit
     /// zero is invalid.
     #[serde(
-        default = "openshell_core::config::default_sandbox_pids_limit",
+        default = "openshell_container_runtime::config::default_sandbox_pids_limit",
         skip_serializing_if = "Option::is_none"
     )]
     pub sandbox_pids_limit: Option<NonZeroI64>,
@@ -557,7 +557,7 @@ impl Default for PodmanComputeConfig {
             guest_tls_ca: None,
             guest_tls_cert: None,
             guest_tls_key: None,
-            sandbox_pids_limit: openshell_core::config::default_sandbox_pids_limit(),
+            sandbox_pids_limit: openshell_container_runtime::config::default_sandbox_pids_limit(),
             enable_bind_mounts: false,
             provider_spiffe_workload_api_socket: None,
             app_armor_profile: None,
@@ -709,7 +709,7 @@ mod tests {
         let cfg = PodmanComputeConfig::default();
         assert_eq!(
             cfg.sandbox_pids_limit.map(NonZeroI64::get),
-            Some(openshell_core::config::DEFAULT_SANDBOX_PIDS_LIMIT)
+            Some(openshell_container_runtime::config::DEFAULT_SANDBOX_PIDS_LIMIT)
         );
         assert!(!cfg.enable_bind_mounts);
     }
@@ -720,7 +720,7 @@ mod tests {
             .expect("default Podman config should deserialize");
         assert_eq!(
             cfg.sandbox_pids_limit.map(NonZeroI64::get),
-            Some(openshell_core::config::DEFAULT_SANDBOX_PIDS_LIMIT)
+            Some(openshell_container_runtime::config::DEFAULT_SANDBOX_PIDS_LIMIT)
         );
     }
 

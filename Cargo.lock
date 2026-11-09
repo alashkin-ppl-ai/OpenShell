@@ -4421,8 +4421,11 @@ dependencies = [
  "miette",
  "openshell-driver-sdk",
  "rustls",
+ "serde",
+ "serde_json",
  "tar",
  "tempfile",
+ "tonic",
 ]
 
 [[package]]

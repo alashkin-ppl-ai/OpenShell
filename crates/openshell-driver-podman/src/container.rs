@@ -5,16 +5,18 @@
 
 use crate::client::ImageInspect;
 use crate::config::PodmanComputeConfig;
+use openshell_container_runtime::gpu::validate_cdi_device_names;
+#[cfg(test)]
+use openshell_container_runtime::gpu::validate_cdi_gpu_device_request;
 use openshell_container_runtime::network_trust::{
     NETWORK_SUPERVISOR_TRUST_GENERATION_KEY, NETWORK_SUPERVISOR_TRUST_GENERATION_NONE,
 };
+use openshell_container_runtime::proto_struct::deserialize_optional_non_empty_string_list;
 use openshell_core::ComputeDriverError;
 use openshell_core::driver_mounts::SelinuxLabel;
-use openshell_core::gpu::validate_cdi_device_names;
 #[cfg(test)]
-use openshell_core::gpu::{driver_gpu_requirements, validate_cdi_gpu_device_request};
+use openshell_core::gpu::driver_gpu_requirements;
 use openshell_core::proto::compute::v1::{DriverSandbox, DriverSandboxTemplate};
-use openshell_core::proto_struct::deserialize_optional_non_empty_string_list;
 use openshell_core::{NetworkSupervisorTrustBundle, driver_mounts, proto_struct};
 use serde::Serialize;
 use serde_json::Value;
@@ -849,7 +851,7 @@ fn build_labels(sandbox: &DriverSandbox) -> BTreeMap<String, String> {
     }
     // Managed labels (highest priority -- always overwrite).
     labels.insert(
-        openshell_core::resource_admission::CONFIG_USED_LABEL.into(),
+        openshell_container_runtime::resource_admission::CONFIG_USED_LABEL.into(),
         template
             .and_then(|t| t.driver_config.as_ref())
             .is_some_and(|config| !config.fields.is_empty())
@@ -1383,7 +1385,7 @@ fn build_base_spec(
                 format!(
                     "test -e /var/run/openshell-ssh-ready || test -S {} || ss -tlnp | grep -q :{}",
                     config.ssh_socket_path,
-                    openshell_core::config::DEFAULT_SSH_PORT
+                    openshell_container_runtime::config::DEFAULT_SSH_PORT
                 ),
             ],
             interval: config
@@ -1533,7 +1535,7 @@ fn build_base_spec(
         // the host, so we must use the published host port on 127.0.0.1 instead.
         portmappings: vec![PortMapping {
             host_port: 0,
-            container_port: openshell_core::config::DEFAULT_SSH_PORT,
+            container_port: openshell_container_runtime::config::DEFAULT_SSH_PORT,
             protocol: "tcp".into(),
         }],
         userns: config.userns.as_deref().map(|raw| {
@@ -1598,7 +1600,7 @@ impl IsolationSpecs {
         identities: &BTreeMap<String, Value>,
     ) -> Result<(), ComputeDriverError> {
         self.workload.labels.insert(
-            openshell_core::resource_admission::IDENTITIES_LABEL.into(),
+            openshell_container_runtime::resource_admission::IDENTITIES_LABEL.into(),
             serde_json::to_string(identities)
                 .map_err(|error| ComputeDriverError::Message(error.to_string()))?,
         );
@@ -2403,7 +2405,8 @@ mod tests {
         assert_eq!(limits.memory.limit, 2 * 1024 * 1024 * 1024);
         assert_eq!(
             limits.pids.as_ref().map(|pids| pids.limit),
-            openshell_core::config::default_sandbox_pids_limit().map(std::num::NonZeroI64::get)
+            openshell_container_runtime::config::default_sandbox_pids_limit()
+                .map(std::num::NonZeroI64::get)
         );
         let serialized = serde_json::to_string(&limits).unwrap();
         assert!(serialized.contains("\"pids\":{\"limit\":2048}"));

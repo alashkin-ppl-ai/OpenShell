@@ -29,6 +29,11 @@ use openshell_container_runtime::driver_utils::{
     extract_first_tar_entry, supervisor_image_should_refresh, temp_extract_container_name,
     validate_linux_elf_binary,
 };
+use openshell_container_runtime::gpu::{
+    CdiGpuDefaultSelector, CdiGpuInventory, CdiGpuSelectionError, validate_cdi_device_names,
+    validate_cdi_gpu_device_request,
+};
+use openshell_container_runtime::proto_struct::deserialize_optional_non_empty_string_list;
 use openshell_core::config::DEFAULT_STOP_TIMEOUT_SECS;
 use openshell_core::driver_mounts;
 use openshell_core::driver_utils::{
@@ -36,10 +41,7 @@ use openshell_core::driver_utils::{
     LABEL_SANDBOX_ID, LABEL_SANDBOX_NAME, LABEL_SANDBOX_WORKSPACE,
     SUPERVISOR_EXIT_WORKSPACE_VALIDATION_FAILED,
 };
-use openshell_core::gpu::{
-    CdiGpuDefaultSelector, CdiGpuInventory, CdiGpuSelectionError, driver_gpu_requirements,
-    effective_driver_gpu_count, validate_cdi_device_names, validate_cdi_gpu_device_request,
-};
+use openshell_core::gpu::{driver_gpu_requirements, effective_driver_gpu_count};
 use openshell_core::progress::{
     PROGRESS_STEP_PULLING_IMAGE, PROGRESS_STEP_REQUESTING_SANDBOX, PROGRESS_STEP_STARTING_SANDBOX,
     format_bytes, mark_progress_active, mark_progress_complete, mark_progress_detail,
@@ -57,9 +59,7 @@ use openshell_core::proto::compute::v1::{
     WatchSandboxesEvent, WatchSandboxesPlatformEvent, WatchSandboxesRequest,
     WatchSandboxesSandboxEvent, compute_driver_server::ComputeDriver, watch_sandboxes_event,
 };
-use openshell_core::proto_struct::{
-    deserialize_optional_non_empty_string_list, struct_to_json_value,
-};
+use openshell_core::proto_struct::struct_to_json_value;
 use openshell_core::{
     AppArmorProfile, Error, ImagePullPolicy, NetworkSupervisorTrustBundle, Result as CoreResult,
     UpstreamProxyConfig,
@@ -251,7 +251,7 @@ pub struct DockerComputeConfig {
     /// Omit the field to use `OpenShell`'s default sandbox process limit.
     /// Explicit zero is invalid.
     #[serde(
-        default = "openshell_core::config::default_sandbox_pids_limit",
+        default = "openshell_container_runtime::config::default_sandbox_pids_limit",
         skip_serializing_if = "Option::is_none"
     )]
     pub sandbox_pids_limit: Option<std::num::NonZeroI64>,
@@ -329,7 +329,7 @@ impl Default for DockerComputeConfig {
             guest_tls_cert: None,
             guest_tls_key: None,
             ssh_socket_path: openshell_core::container_paths::SSH_SOCKET_PATH.to_string(),
-            sandbox_pids_limit: openshell_core::config::default_sandbox_pids_limit(),
+            sandbox_pids_limit: openshell_container_runtime::config::default_sandbox_pids_limit(),
             enable_bind_mounts: false,
             upstream_proxy: UpstreamProxyConfig::default(),
             proxy_ca_bundle: None,
@@ -1289,10 +1289,10 @@ impl DockerComputeDriver {
             .as_ref()
             .and_then(|config| config.labels.as_ref())
             .ok_or_else(|| Status::failed_precondition("sandbox lacks admission metadata"))?;
-        openshell_core::resource_admission::check_config_provenance(
+        openshell_container_runtime::resource_admission::check_config_provenance(
             self.config.allow_driver_config,
             labels
-                .get(openshell_core::resource_admission::CONFIG_USED_LABEL)
+                .get(openshell_container_runtime::resource_admission::CONFIG_USED_LABEL)
                 .map(String::as_str),
         )?;
         if !self.config.resource_admission.enabled {
@@ -1305,7 +1305,7 @@ impl DockerComputeDriver {
             .get(LABEL_SANDBOX_ID)
             .ok_or_else(|| Status::failed_precondition("sandbox lacks identity"))?;
         let expected: std::collections::BTreeMap<String, serde_json::Value> = labels
-            .get(openshell_core::resource_admission::IDENTITIES_LABEL)
+            .get(openshell_container_runtime::resource_admission::IDENTITIES_LABEL)
             .and_then(|value| serde_json::from_str(value).ok())
             .ok_or_else(|| Status::failed_precondition("sandbox lacks resource identity record"))?;
         let mut actual = std::collections::BTreeMap::new();
@@ -1767,7 +1767,7 @@ impl DockerComputeDriver {
             .labels
             .get_or_insert_with(Default::default)
             .insert(
-                openshell_core::resource_admission::IDENTITIES_LABEL.into(),
+                openshell_container_runtime::resource_admission::IDENTITIES_LABEL.into(),
                 serde_json::to_string(&identities).map_err(|error| {
                     DockerProvisioningFailure::new("ResourceAdmissionDenied", error.to_string())
                 })?,
@@ -6221,7 +6221,7 @@ fn build_container_create_body_for_image(
             .map_err(|error| Status::internal(error.to_string()))?,
     );
     labels.insert(
-        openshell_core::resource_admission::CONFIG_USED_LABEL.into(),
+        openshell_container_runtime::resource_admission::CONFIG_USED_LABEL.into(),
         template
             .driver_config
             .as_ref()

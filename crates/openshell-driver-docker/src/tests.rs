@@ -359,7 +359,7 @@ fn runtime_config() -> DockerDriverRuntimeConfig {
             cdi_supported: false,
             wsl_all_gpu_fallback_enabled: false,
         },
-        sandbox_pids_limit: openshell_core::config::default_sandbox_pids_limit(),
+        sandbox_pids_limit: openshell_container_runtime::config::default_sandbox_pids_limit(),
         enable_bind_mounts: false,
         upstream_proxy: UpstreamProxyConfig::default(),
         proxy_ca_bundle: None,
@@ -1469,7 +1469,7 @@ fn docker_resource_limits_applies_cpu_and_memory_limits() {
 
 #[test]
 fn docker_pids_limit_uses_driver_default_and_allows_runtime_inherit() {
-    let default = openshell_core::config::default_sandbox_pids_limit();
+    let default = openshell_container_runtime::config::default_sandbox_pids_limit();
     assert_eq!(
         docker_pids_limit(default).unwrap(),
         default.map(std::num::NonZeroI64::get)
@@ -1503,7 +1503,8 @@ fn container_create_body_sets_driver_owned_pids_limit() {
     let host_config = body.host_config.expect("host config");
     assert_eq!(
         host_config.pids_limit,
-        openshell_core::config::default_sandbox_pids_limit().map(std::num::NonZeroI64::get)
+        openshell_container_runtime::config::default_sandbox_pids_limit()
+            .map(std::num::NonZeroI64::get)
     );
 }
 

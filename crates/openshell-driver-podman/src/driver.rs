@@ -10,18 +10,18 @@ use crate::watcher::{
     self, LifecycleEventFences, WatchStream, driver_sandbox_from_inspect,
     driver_sandbox_from_list_entry,
 };
+use openshell_container_runtime::config::CDI_GPU_DEVICE_ALL;
 use openshell_container_runtime::driver_utils::{
     SANDBOX_RUNTIME_IMAGE_BINARY_PATH, extract_first_tar_entry, supervisor_image_should_refresh,
     temp_extract_container_name, validate_linux_elf_binary, write_cache_binary_atomic,
 };
+use openshell_container_runtime::gpu::{
+    CdiGpuDefaultSelector, CdiGpuInventory, CdiGpuSelectionError, validate_cdi_gpu_device_request,
+};
 use openshell_container_runtime::network_trust::{
     NETWORK_SUPERVISOR_TRUST_GENERATION_KEY, NETWORK_SUPERVISOR_TRUST_GENERATION_NONE,
 };
-use openshell_core::config::CDI_GPU_DEVICE_ALL;
-use openshell_core::gpu::{
-    CdiGpuDefaultSelector, CdiGpuInventory, CdiGpuSelectionError, driver_gpu_requirements,
-    effective_driver_gpu_count, validate_cdi_gpu_device_request,
-};
+use openshell_core::gpu::{driver_gpu_requirements, effective_driver_gpu_count};
 use openshell_core::proto::compute::v1::{
     CpuResourceCapabilities, DriverSandbox, GetCapabilitiesResponse, GpuResourceCapabilities,
     GpuResourceRequirements, MemoryResourceCapabilities, ResourceCapabilities,
@@ -901,10 +901,10 @@ impl PodmanComputeDriver {
         let labels = &inspect.config.labels;
         let precondition =
             |error: tonic::Status| ComputeDriverError::Precondition(error.message().into());
-        openshell_core::resource_admission::check_config_provenance(
+        openshell_container_runtime::resource_admission::check_config_provenance(
             self.config.allow_driver_config,
             labels
-                .get(openshell_core::resource_admission::CONFIG_USED_LABEL)
+                .get(openshell_container_runtime::resource_admission::CONFIG_USED_LABEL)
                 .map(String::as_str),
         )
         .map_err(precondition)?;
@@ -919,7 +919,7 @@ impl PodmanComputeDriver {
         let sandbox_id = labels.get(LABEL_SANDBOX_ID).ok_or_else(missing)?;
         let mounts = inspect.mounts.as_ref().ok_or_else(missing)?;
         let expected: std::collections::BTreeMap<String, serde_json::Value> = labels
-            .get(openshell_core::resource_admission::IDENTITIES_LABEL)
+            .get(openshell_container_runtime::resource_admission::IDENTITIES_LABEL)
             .and_then(|value| serde_json::from_str(value).ok())
             .ok_or_else(missing)?;
         let mut actual = std::collections::BTreeMap::new();
@@ -4053,8 +4053,8 @@ mod tests {
                     "Labels": {
                         LABEL_SANDBOX_ID: sandbox_id,
                         container::LABEL_SANDBOX_WORKSPACE: "team-a",
-                        openshell_core::resource_admission::CONFIG_USED_LABEL: "false",
-                        openshell_core::resource_admission::IDENTITIES_LABEL: "{}",
+                        openshell_container_runtime::resource_admission::CONFIG_USED_LABEL: "false",
+                        openshell_container_runtime::resource_admission::IDENTITIES_LABEL: "{}",
                     }
                 },
                 "Mounts": [

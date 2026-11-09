@@ -373,7 +373,7 @@ mod tests {
         );
         assert_eq!(
             defaults.sandbox_pids_limit.map(NonZeroI64::get),
-            Some(openshell_core::config::DEFAULT_SANDBOX_PIDS_LIMIT)
+            Some(openshell_container_runtime::config::DEFAULT_SANDBOX_PIDS_LIMIT)
         );
 
         for flag in ["--sandbox-pids-limit", "--health-check-interval-secs"] {

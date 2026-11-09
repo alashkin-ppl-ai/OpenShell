@@ -8,6 +8,10 @@
 //! in `openshell-driver-sdk` instead. This crate depends on the SDK and never on
 //! `openshell-core`, so it can move with the drivers.
 
+pub mod config;
 pub mod driver_utils;
+pub mod gpu;
 pub mod local_api_socket;
 pub mod network_trust;
+pub mod proto_struct;
+pub mod resource_admission;
