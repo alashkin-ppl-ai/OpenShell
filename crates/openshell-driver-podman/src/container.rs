@@ -5,14 +5,14 @@
 
 use crate::client::ImageInspect;
 use crate::config::PodmanComputeConfig;
+use openshell_container_runtime::network_trust::{
+    NETWORK_SUPERVISOR_TRUST_GENERATION_KEY, NETWORK_SUPERVISOR_TRUST_GENERATION_NONE,
+};
 use openshell_core::ComputeDriverError;
 use openshell_core::driver_mounts::SelinuxLabel;
 use openshell_core::gpu::validate_cdi_device_names;
 #[cfg(test)]
 use openshell_core::gpu::{driver_gpu_requirements, validate_cdi_gpu_device_request};
-use openshell_core::network_trust::{
-    NETWORK_SUPERVISOR_TRUST_GENERATION_KEY, NETWORK_SUPERVISOR_TRUST_GENERATION_NONE,
-};
 use openshell_core::proto::compute::v1::{DriverSandbox, DriverSandboxTemplate};
 use openshell_core::proto_struct::deserialize_optional_non_empty_string_list;
 use openshell_core::{NetworkSupervisorTrustBundle, driver_mounts, proto_struct};

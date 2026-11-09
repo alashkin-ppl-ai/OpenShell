@@ -1,0 +1,11 @@
+// SPDX-FileCopyrightText: Copyright (c) 2025-2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+// SPDX-License-Identifier: Apache-2.0
+
+//! Code shared by the `OpenShell` desktop compute drivers.
+//!
+//! Everything here is used only by the Docker, Podman, and VM drivers. Items
+//! that core (the gateway, supervisor, or the Kubernetes driver) also uses live
+//! in `openshell-driver-sdk` instead. This crate depends on the SDK and never on
+//! `openshell-core`, so it can move with the drivers.
+
+pub mod network_trust;

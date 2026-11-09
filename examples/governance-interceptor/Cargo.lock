@@ -1908,13 +1908,20 @@ dependencies = [
 name = "openshell-driver-sdk"
 version = "0.0.0"
 dependencies = [
+ "libc",
  "prost",
  "prost-types",
  "protoc-bin-vendored",
+ "rustix",
  "serde",
+ "thiserror",
+ "tokio",
+ "tokio-stream",
  "tonic",
  "tonic-prost",
  "tonic-prost-build",
+ "tracing",
+ "uuid",
 ]
 
 [[package]]

@@ -4415,6 +4415,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "openshell-container-runtime"
+version = "0.0.0"
+dependencies = [
+ "openshell-driver-sdk",
+]
+
+[[package]]
 name = "openshell-core"
 version = "0.0.0"
 dependencies = [
@@ -4425,7 +4432,6 @@ dependencies = [
  "glob",
  "h2",
  "ipnet",
- "jsonwebtoken",
  "libc",
  "miette",
  "nix 0.29.0",
@@ -4458,7 +4464,6 @@ dependencies = [
  "tracing-subscriber",
  "url",
  "uuid",
- "zeroize",
 ]
 
 [[package]]
@@ -4671,6 +4676,7 @@ dependencies = [
  "hyper-util",
  "miette",
  "nix 0.29.0",
+ "openshell-container-runtime",
  "openshell-core",
  "openshell-crypto",
  "openshell-isolation-interface",
@@ -4704,13 +4710,28 @@ dependencies = [
 name = "openshell-driver-sdk"
 version = "0.0.0"
 dependencies = [
+ "base64 0.22.1",
+ "jsonwebtoken",
+ "libc",
+ "openshell-crypto",
+ "openshell-otel",
  "prost",
  "prost-types",
  "protoc-bin-vendored",
+ "rcgen",
+ "rustix 1.1.4",
  "serde",
+ "serde_json",
+ "tempfile",
+ "thiserror 2.0.20",
+ "tokio",
+ "tokio-stream",
  "tonic",
  "tonic-prost",
  "tonic-prost-build",
+ "tracing",
+ "uuid",
+ "zeroize",
 ]
 
 [[package]]

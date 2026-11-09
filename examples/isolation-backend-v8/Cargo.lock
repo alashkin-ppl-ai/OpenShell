@@ -2127,7 +2127,6 @@ dependencies = [
  "base64 0.22.1",
  "glob",
  "ipnet",
- "jsonwebtoken",
  "libc",
  "miette",
  "nix",
@@ -2153,7 +2152,6 @@ dependencies = [
  "tracing",
  "url",
  "uuid",
- "zeroize",
 ]
 
 [[package]]
@@ -2177,13 +2175,23 @@ dependencies = [
 name = "openshell-driver-sdk"
 version = "0.0.0"
 dependencies = [
+ "jsonwebtoken",
+ "libc",
+ "openshell-crypto",
  "prost",
  "prost-types",
  "protoc-bin-vendored",
+ "rustix 1.1.5",
  "serde",
+ "thiserror",
+ "tokio",
+ "tokio-stream",
  "tonic",
  "tonic-prost",
  "tonic-prost-build",
+ "tracing",
+ "uuid",
+ "zeroize",
 ]
 
 [[package]]
