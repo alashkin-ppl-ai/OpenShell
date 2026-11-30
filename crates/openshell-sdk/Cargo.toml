@@ -12,7 +12,7 @@ repository.workspace = true
 
 [dependencies]
 openshell-crypto = { workspace = true }
-openshell-core = { path = "../openshell-core" }
+openshell-core = { path = "../openshell-core", default-features = false, features = ["telemetry"] }
 async-trait = "0.1"
 futures = { workspace = true }
 hyper = { workspace = true }
@@ -30,6 +30,14 @@ tonic = { workspace = true, features = ["tls-native-roots"] }
 tower = { workspace = true }
 tracing = { workspace = true }
 async-stream = "0.3.6"
+
+[features]
+default = ["vendored-protoc"]
+## Generate the protobuf bindings with the bundled `protoc` and well-known
+## includes. Disable default features to drop `protoc-bin-vendored` from the
+## build graph and use the compiler named by `PROTOC` (or `protoc` on PATH);
+## `PROTOC_INCLUDE` is honored in that mode.
+vendored-protoc = ["openshell-core/vendored-protoc"]
 
 [dev-dependencies]
 serde_json = { workspace = true }

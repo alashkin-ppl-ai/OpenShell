@@ -11,10 +11,11 @@ const PROTO_REL: &str = "../../proto";
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     // A caller-supplied PROTOC (for example a distro package's system
     // compiler) is used as-is and prost resolves its own includes. Without it,
-    // use the vendored compiler and include tree.
+    // the default `vendored-protoc` feature supplies the compiler and include
+    // tree; with that feature disabled, prost finds `protoc` on PATH.
     println!("cargo:rerun-if-env-changed=PROTOC");
     println!("cargo:rerun-if-env-changed=PROTOC_INCLUDE");
-    let use_vendored_protoc = env::var_os("PROTOC").is_none();
+    let use_vendored_protoc = cfg!(feature = "vendored-protoc") && env::var_os("PROTOC").is_none();
 
     // In vendored mode, preserve the vendored include-tree guarantee even when
     // the caller has PROTOC_INCLUDE set: prost validates that ambient path
@@ -47,17 +48,20 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     // Re-run when anything under proto/ changes (including newly added .proto files).
     println!("cargo:rerun-if-changed={PROTO_REL}");
     // Configure the vendored compiler and well-known includes without changing
-    // the build process environment. With a caller-supplied PROTOC, leave both
-    // to prost.
+    // the build process environment. Otherwise leave both to prost, which
+    // honors PROTOC and PROTOC_INCLUDE.
     let mut proto_config = tonic_prost_build::Config::new();
     // Keep optional grant evidence off sandbox lifecycle futures' stacks.
     proto_config.boxed(".openshell.v1.SandboxStatus.last_token_grant_failure");
+    #[cfg(feature = "vendored-protoc")]
     let proto_include = if use_vendored_protoc {
         proto_config.protoc_executable(protoc_bin_vendored::protoc_bin_path()?);
         Some(protoc_bin_vendored::include_path()?)
     } else {
         None
     };
+    #[cfg(not(feature = "vendored-protoc"))]
+    let proto_include: Option<PathBuf> = None;
 
     let manifest_dir = PathBuf::from(env::var("CARGO_MANIFEST_DIR")?);
     let proto_root = manifest_dir.join(PROTO_REL);

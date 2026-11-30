@@ -118,6 +118,17 @@ run = [
 description = "Verify the defaults-without-telemetry feature alias matches default minus telemetry and cannot be used additively"
 run = "tasks/scripts/verify-defaults-without-telemetry.sh"
 
+["rust:verify:external-protoc"]
+description = "Verify the SDK builds with an external protoc and without protoc-bin-vendored"
+run = [
+  # Positive control: the default SDK build bundles the vendored compiler.
+  "bash -c 'cargo tree --locked -p openshell-sdk --edges normal,build --target all --prefix none | grep -Eq \"^protoc-bin-vendored v\" || { echo \"ERROR: default SDK build does not bundle protoc\" >&2; exit 1; }'",
+  # Guard: no protoc-bin-vendored crate in the external-protoc graph.
+  "bash -c 'if cargo tree --locked -p openshell-sdk --no-default-features --edges normal,build --target all --prefix none | grep -Eq \"^protoc-bin-vendored\"; then echo \"ERROR: protoc-bin-vendored found in external protoc SDK build\" >&2; exit 1; fi'",
+  # Compile with the mise-provided compiler named explicitly by PROTOC.
+  "bash -c 'PROTOC=\"$(command -v protoc)\" cargo check --locked -p openshell-sdk --no-default-features'",
+]
+
 ["rust:verify:system-ca-roots"]
 description = "Verify system CA roots build mode compiles and excludes bundled Mozilla root crates"
 run = [

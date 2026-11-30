@@ -11,7 +11,7 @@ rust-version.workspace = true
 
 [dependencies]
 openshell-crypto = { workspace = true }
-openshell-core = { path = "../openshell-core", default-features = false }
+openshell-core = { path = "../openshell-core", default-features = false, features = ["vendored-protoc"] }
 bytes = { workspace = true }
 miette = { workspace = true }
 rcgen = { workspace = true }
