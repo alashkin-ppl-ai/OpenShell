@@ -16,7 +16,7 @@ name = "testkit"
 
 [dependencies]
 openshell-bootstrap = { path = "../../../crates/openshell-bootstrap" }
-openshell-core = { path = "../../../crates/openshell-core", default-features = false }
+openshell-core = { path = "../../../crates/openshell-core", default-features = false, features = ["vendored-protoc"] }
 openshell-policy = { path = "../../../crates/openshell-policy" }
 openshell-sdk = { path = "../../../crates/openshell-sdk" }
 openshell-testkit-macros = { path = "../testkit-macros" }

@@ -25,6 +25,26 @@ cargo add openshell-sdk \
 cargo add tokio --features macros,rt-multi-thread
 ```
 
+The SDK generates its protobuf bindings at build time. By default it uses the
+`protoc` compiler and well-known `.proto` includes bundled by the
+`protoc-bin-vendored` crate, so no compiler needs to be installed. To build
+with your own `protoc` instead, disable the default `vendored-protoc` feature
+and point `PROTOC` at the compiler:
+
+```shell
+cargo add openshell-sdk \
+  --git https://github.com/NVIDIA/OpenShell \
+  --tag <release-tag> \
+  --no-default-features
+PROTOC=/path/to/protoc cargo build
+```
+
+Without `PROTOC`, the build looks for `protoc` on `PATH`. Use a compiler that
+ships the well-known types (`google/protobuf/*.proto`), or set
+`PROTOC_INCLUDE` to their directory. This mode removes `protoc-bin-vendored`
+from the dependency graph, provided no other crate in your build enables the
+feature.
+
 ## Connect to a Gateway
 
 `ClientConfig` accepts a full gateway URL. This local example uses plaintext

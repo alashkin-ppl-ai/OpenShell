@@ -16,7 +16,7 @@ path = "src/main.rs"
 
 [dependencies]
 openshell-crypto = { workspace = true }
-openshell-core = { path = "../openshell-core", default-features = false, features = ["jwt", "trace-context"] }
+openshell-core = { path = "../openshell-core", default-features = false, features = ["jwt", "trace-context", "vendored-protoc"] }
 openshell-extension-core = { path = "../openshell-extension-core" }
 openshell-isolation-interface = { path = "../openshell-isolation-interface" }
 openshell-sandbox-backend = { path = "../openshell-sandbox-backend" }
